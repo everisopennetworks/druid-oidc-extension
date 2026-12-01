@@ -65,7 +65,20 @@ public class OidcAuthorizer implements Authorizer {
             String[] groups = new String[0];
 
             try {
-                groups = ((JSONArray) groupClaim).toArray(new String[0]);
+                if (groupClaim instanceof net.minidev.json.JSONArray) {
+                    groups = ((net.minidev.json.JSONArray) groupClaim).toArray(new String[0]);
+                } else if (groupClaim instanceof java.util.List) {
+                    // pac4j 5.x may deserialize claims as ArrayList<String>
+                    @SuppressWarnings("unchecked")
+                    java.util.List<String> groupList = (java.util.List<String>) groupClaim;
+                    groups = groupList.toArray(new String[0]);
+                } else {
+                    // fallback: treat as comma-separated string
+                    groups = groupClaim.toString().split(",");
+                    for (int i = 0; i < groups.length; i++) {
+                        groups[i] = groups[i].trim();
+                    }
+                }
             } catch (ClassCastException | ArrayStoreException exception) {
                 // group claim isn't an array, treat it as comma limited string
                 logger.debug(
@@ -79,7 +92,8 @@ public class OidcAuthorizer implements Authorizer {
                 }
             }
 
-            logger.debug("Authentication context has groups %s", groups);
+            logger.debug("Authentication context has groups %s (type: %s)", groups,
+                    groupClaim.getClass().getName());
 
             ArrayList<Permission> permissions = roleProvider
                     .getPermissions(new ArrayList<>(Arrays.asList(groups)));

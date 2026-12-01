@@ -24,6 +24,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.Map;
+import java.util.UUID;
 import java.util.Optional;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -45,8 +46,27 @@ public class OidcSessionStore implements SessionStore {
                 8, 65536, 128);
     }
 
+    private static final String SESSION_ID_COOKIE = PAC4J_SESSION_PREFIX + "sessionId";
+
     @Override
     public Optional<String> getSessionId(WebContext context, boolean createSession) {
+        // pac4j 5.x requires a non-empty session ID for the callback flow.
+        // We store it in a cookie so it persists across the OIDC redirect.
+        final Cookie existing = WebContextHelper.getCookie(context, SESSION_ID_COOKIE);
+        if (existing != null && existing.getValue() != null && !existing.getValue().isEmpty()) {
+            return Optional.of(existing.getValue());
+        }
+        if (createSession) {
+            String sessionId = UUID.randomUUID().toString();
+            Cookie cookie = new Cookie(SESSION_ID_COOKIE, sessionId);
+            cookie.setDomain("");
+            cookie.setHttpOnly(true);
+            cookie.setSecure(WebContextHelper.isHttpsOrSecure(context));
+            cookie.setPath("/");
+            cookie.setMaxAge(3600);
+            context.addResponseCookie(cookie);
+            return Optional.of(sessionId);
+        }
         return Optional.empty();
     }
 

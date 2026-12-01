@@ -42,15 +42,18 @@ public class OidcAuthorizer implements Authorizer {
     public Access authorize(AuthenticationResult authenticationResult, Resource resource, Action action) {
 
         if (authenticationResult == null) {
-            logger.debug("AuthenticationResult is null, deying access to resource");
+            logger.info("OidcAuthorizer: AuthenticationResult is null, denying [%s %s]", action, resource);
             return deny();
         }
 
         Map<String, Object> authenticationContext = authenticationResult.getContext();
 
-        if (authenticationContext == null) {
-            logger.debug("AuthenticationContext is null, deying access to resource");
+        logger.info("OidcAuthorizer: identity=[%s] authorizerName=[%s] resource=[%s %s/%s]",
+                authenticationResult.getIdentity(), authenticationResult.getAuthorizerName(),
+                action, resource.getType(), resource.getName());
 
+        if (authenticationContext == null) {
+            logger.info("OidcAuthorizer: context is null, denying");
             return deny();
         }
 
@@ -58,7 +61,7 @@ public class OidcAuthorizer implements Authorizer {
             Object groupClaim = authenticationContext.get(oidcConfig.getGroupClaimName());
 
             if (groupClaim == null) {
-                logger.debug("Authentication context has no group claims, denying access");
+                logger.info("OidcAuthorizer: no group claim '%s' in context, denying", oidcConfig.getGroupClaimName());
                 return deny();
             }
 
@@ -92,26 +95,32 @@ public class OidcAuthorizer implements Authorizer {
                 }
             }
 
-            logger.debug("Authentication context has groups %s (type: %s)", groups,
+            logger.info("OidcAuthorizer: groups=%s (type=%s)", java.util.Arrays.toString(groups),
                     groupClaim.getClass().getName());
 
             ArrayList<Permission> permissions = roleProvider
                     .getPermissions(new ArrayList<>(Arrays.asList(groups)));
 
-            logger.debug("Got permissions from basic security api [%s]", permissions);
+            logger.info("OidcAuthorizer: permissions count=%d for groups=%s", permissions.size(), java.util.Arrays.toString(groups));
 
             for (Permission permission : permissions) {
                 if (permissionCheck(resource, action, permission)) {
+                    logger.info("OidcAuthorizer: ALLOW identity=[%s] %s %s/%s via permission %s",
+                            authenticationResult.getIdentity(), action, resource.getType(), resource.getName(), permission);
                     return allow();
                 }
             }
 
+            logger.info("OidcAuthorizer: DENY identity=[%s] %s %s/%s (no matching permission)",
+                    authenticationResult.getIdentity(), action, resource.getType(), resource.getName());
             return deny();
 
         }
 
-        // no group claim name provided in config, always allow
-        return allow();
+        // no group claim name provided in config — deny to be safe
+        logger.info("OidcAuthorizer: no groupClaimName configured, denying identity=[%s]",
+                authenticationResult.getIdentity());
+        return deny();
     }
 
     private Access allow() {

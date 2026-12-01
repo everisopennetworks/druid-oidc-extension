@@ -41,7 +41,8 @@ public class BasicAuthenticationRoleProvider implements RoleProvider {
             // get all groups
             String[] storedGroups = httpClient.execute(createGetRequest(
                     config.getDruidBaseUrl()
-                            + "/proxy/coordinator/druid-ext/basic-security/authorization/db/basic/groupMappings"),
+                            + "/proxy/coordinator/druid-ext/basic-security/authorization/db/"
+                            + config.getBasicAuthorizerName() + "/groupMappings"),
                     response -> mapper.readValue(response.getEntity().getContent(), String[].class));
 
             logger.debug("Basic security groups %s", storedGroups);
@@ -84,7 +85,8 @@ public class BasicAuthenticationRoleProvider implements RoleProvider {
 
             String[] groupRoles = httpClient.execute(createGetRequest(
                     config.getDruidBaseUrl()
-                            + "/proxy/coordinator/druid-ext/basic-security/authorization/db/basic/groupMappings/"
+                            + "/proxy/coordinator/druid-ext/basic-security/authorization/db/"
+                            + config.getBasicAuthorizerName() + "/groupMappings/"
                             + group),
                     response -> {
                         JsonNode rootNode = mapper.readTree(response.getEntity().getContent());
@@ -101,7 +103,8 @@ public class BasicAuthenticationRoleProvider implements RoleProvider {
             for (String role : roles) {
                 Permission[] rolePermissions = httpClient.execute(createGetRequest(
                         config.getDruidBaseUrl()
-                                + "/proxy/coordinator/druid-ext/basic-security/authorization/db/basic/roles/"
+                                + "/proxy/coordinator/druid-ext/basic-security/authorization/db/"
+                                + config.getBasicAuthorizerName() + "/roles/"
                                 + role + "?full"),
                         response -> {
                             JsonNode rootNode = mapper.readTree(response.getEntity().getContent());

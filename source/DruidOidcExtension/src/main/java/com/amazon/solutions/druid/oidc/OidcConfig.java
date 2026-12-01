@@ -43,6 +43,9 @@ public class OidcConfig {
     private final String clientAuthenticationMethod;
 
     @JsonProperty
+    private final String basicAuthorizerName;
+
+    @JsonProperty
     private final String druidBaseUrl;
 
     @JsonProperty
@@ -62,6 +65,7 @@ public class OidcConfig {
             @JsonProperty("cookiePassphrase") PasswordProvider cookiePassphrase,
             @JsonProperty("readTimeout") Duration readTimeout,
             @JsonProperty("clientAuthenticationMethod") String clientAuthenticationMethod,
+            @JsonProperty("basicAuthorizerName") String basicAuthorizerName,
             @JsonProperty("druidBaseUrl") String druidBaseUrl,
             @JsonProperty("druidUsername") String druidUsername,
             @JsonProperty("druidPassword") PasswordProvider druidPassword) {
@@ -74,6 +78,7 @@ public class OidcConfig {
         this.cookiePassphrase = Preconditions.checkNotNull(cookiePassphrase, "null cookiePassphrase");
         this.readTimeout = readTimeout == null ? Duration.millis(5000) : readTimeout;
         this.clientAuthenticationMethod = clientAuthenticationMethod;
+        this.basicAuthorizerName = basicAuthorizerName != null ? basicAuthorizerName : "basic";
         this.druidBaseUrl = druidBaseUrl;
         this.druidUsername = druidUsername;
         this.druidPassword = druidPassword;
@@ -122,6 +127,11 @@ public class OidcConfig {
     @JsonProperty
     public String getClientAuthenticationMethod() {
         return clientAuthenticationMethod;
+    }
+
+    @JsonProperty
+    public String getBasicAuthorizerName() {
+        return basicAuthorizerName;
     }
 
     @JsonProperty

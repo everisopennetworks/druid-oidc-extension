@@ -138,6 +138,11 @@ public class OidcAuthenticator implements Authenticator {
             HTTPRequest.setDefaultSSLSocketFactory(sslSocketFactory);
         }
 
+        // pac4j 5.x requires explicit init() to download the OIDC discovery document
+        // and build the internal authenticator. Without this the callback handler
+        // receives a null authenticator and throws NPE.
+        oidcClient.init();
+
         return new Config(OidcCallbackResource.SELF_URL, oidcClient);
     }
 }

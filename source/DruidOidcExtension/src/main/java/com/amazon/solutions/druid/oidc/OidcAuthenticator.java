@@ -132,6 +132,8 @@ public class OidcAuthenticator implements Authenticator {
         OidcClient oidcClient = new OidcClient(oidcConf);
         oidcClient.setUrlResolver(new DefaultUrlResolver(true));
         oidcClient.setCallbackUrlResolver(new NoParameterCallbackUrlResolver());
+        // pac4j 5.x requires callbackUrl before init() — set it explicitly
+        oidcClient.setCallbackUrl(OidcCallbackResource.SELF_URL);
 
         // This is used by OidcClient in various places to make HTTPrequests.
         if (sslSocketFactory != null) {

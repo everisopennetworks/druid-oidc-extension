@@ -16,6 +16,7 @@ import com.google.inject.Provider;
 import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import org.apache.druid.server.security.AuthenticationResult;
 import org.apache.druid.server.security.Authenticator;
+import com.nimbusds.oauth2.sdk.auth.ClientAuthenticationMethod;
 import org.pac4j.core.config.Config;
 import org.pac4j.core.http.callback.NoParameterCallbackUrlResolver;
 import org.pac4j.core.http.url.DefaultUrlResolver;
@@ -109,6 +110,11 @@ public class OidcAuthenticator implements Authenticator {
         oidcConf.setExpireSessionWithToken(true);
         oidcConf.setUseNonce(true);
         oidcConf.setReadTimeout(Ints.checkedCast(oidcConfig.getReadTimeout().getMillis()));
+
+        if (oidcConfig.getClientAuthenticationMethod() != null) {
+            oidcConf.setClientAuthenticationMethod(
+                    ClientAuthenticationMethod.parse(oidcConfig.getClientAuthenticationMethod()));
+        }
 
         oidcConf.setResourceRetriever(
                 // ResourceRetriever is used to get Auth server configuration from

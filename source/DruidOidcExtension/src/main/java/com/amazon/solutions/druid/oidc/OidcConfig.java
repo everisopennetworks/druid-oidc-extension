@@ -40,6 +40,9 @@ public class OidcConfig {
     private final Duration readTimeout;
 
     @JsonProperty
+    private final String clientAuthenticationMethod;
+
+    @JsonProperty
     private final String druidBaseUrl;
 
     @JsonProperty
@@ -58,6 +61,7 @@ public class OidcConfig {
             @JsonProperty("enableCustomSslContext") boolean enableCustomSslContext,
             @JsonProperty("cookiePassphrase") PasswordProvider cookiePassphrase,
             @JsonProperty("readTimeout") Duration readTimeout,
+            @JsonProperty("clientAuthenticationMethod") String clientAuthenticationMethod,
             @JsonProperty("druidBaseUrl") String druidBaseUrl,
             @JsonProperty("druidUsername") String druidUsername,
             @JsonProperty("druidPassword") PasswordProvider druidPassword) {
@@ -69,6 +73,7 @@ public class OidcConfig {
         this.enableCustomSslContext = enableCustomSslContext;
         this.cookiePassphrase = Preconditions.checkNotNull(cookiePassphrase, "null cookiePassphrase");
         this.readTimeout = readTimeout == null ? Duration.millis(5000) : readTimeout;
+        this.clientAuthenticationMethod = clientAuthenticationMethod;
         this.druidBaseUrl = druidBaseUrl;
         this.druidUsername = druidUsername;
         this.druidPassword = druidPassword;
@@ -112,6 +117,11 @@ public class OidcConfig {
     @JsonProperty
     public Duration getReadTimeout() {
         return readTimeout;
+    }
+
+    @JsonProperty
+    public String getClientAuthenticationMethod() {
+        return clientAuthenticationMethod;
     }
 
     @JsonProperty

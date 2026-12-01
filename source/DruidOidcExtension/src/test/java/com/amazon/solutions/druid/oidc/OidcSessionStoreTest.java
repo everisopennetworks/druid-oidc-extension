@@ -17,7 +17,7 @@ import java.util.Optional;
 public class OidcSessionStoreTest {
     @Test
     public void testSetAndGet() {
-        OidcSessionStore<WebContext> sessionStore = new OidcSessionStore<WebContext>("test-cookie-passphrase");
+        OidcSessionStore sessionStore = new OidcSessionStore("test-cookie-passphrase");
 
         WebContext webContext1 = EasyMock.mock(WebContext.class);
         EasyMock.expect(webContext1.getScheme()).andReturn("https");
@@ -31,7 +31,6 @@ public class OidcSessionStoreTest {
         Cookie cookie = cookieCapture.getValue();
         Assert.assertTrue(cookie.isSecure());
         Assert.assertTrue(cookie.isHttpOnly());
-        Assert.assertTrue(cookie.isSecure());
         Assert.assertEquals(3600, cookie.getMaxAge());
 
         WebContext webContext2 = EasyMock.mock(WebContext.class);
@@ -43,7 +42,7 @@ public class OidcSessionStoreTest {
 
     @Test
     public void testSetNull() {
-        OidcSessionStore<WebContext> sessionStore = new OidcSessionStore<WebContext>("test-cookie-passphrase");
+        OidcSessionStore sessionStore = new OidcSessionStore("test-cookie-passphrase");
 
         WebContext webContext = EasyMock.mock(WebContext.class);
         EasyMock.expect(webContext.getScheme()).andReturn("https");

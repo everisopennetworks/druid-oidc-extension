@@ -25,22 +25,22 @@ import org.apache.druid.server.security.AuthenticationResult;
 import org.junit.Before;
 import org.junit.Test;
 import org.pac4j.core.config.Config;
-import org.pac4j.core.context.JEEContext;
+import org.pac4j.core.context.session.SessionStore;
 import org.pac4j.core.engine.CallbackLogic;
 import org.pac4j.core.engine.SecurityLogic;
 import org.pac4j.core.http.adapter.HttpActionAdapter;
 import org.pac4j.core.profile.CommonProfile;
+import org.pac4j.jee.context.JEEContext;
 
 public class OidcFilterTest {
     private OidcFilter filter;
     private Config pac4jConfig;
     private OidcConfig oidcConfig;
-    private SecurityLogic<Object, JEEContext> securityLogic;
-    private CallbackLogic<Object, JEEContext> callbackLogic;
+    private SecurityLogic securityLogic;
+    private CallbackLogic callbackLogic;
     private HttpServletRequest request;
     private HttpServletResponse response;
 
-    @SuppressWarnings("unchecked")
     @Before
     public void setup() {
         pac4jConfig = mock(Config.class);
@@ -57,58 +57,46 @@ public class OidcFilterTest {
     @Test
     public void canInitiateFilterWithDefaultSecurityLogic() {
         filter = new OidcFilter("name", "authorizerName", pac4jConfig, oidcConfig, "test");
-
         assertNotNull(filter);
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     public void canProcessCallbackRequests() throws IOException, ServletException {
-        // arrange
         when(request.getRequestURI()).thenReturn(OidcCallbackResource.SELF_URL);
 
-        // act
         filter.doFilter(request, response, null);
 
-        // assert
-        verify(callbackLogic).perform(any(JEEContext.class), any(), any(HttpActionAdapter.class), eq("/"), eq(true),
-                eq(false), eq(false), any());
+        verify(callbackLogic).perform(any(JEEContext.class), any(SessionStore.class), any(Config.class),
+                any(HttpActionAdapter.class), eq("/"), eq(true), any());
     }
 
     @Test
     public void canProcessAuthenticationRequest() throws IOException, ServletException {
-        // arrange
         CommonProfile profile = mock(CommonProfile.class);
         when(profile.getAttributes()).thenReturn(new HashMap<>());
         when(profile.getAttribute(anyString())).thenReturn(new Object());
         when(profile.getId()).thenReturn("my-id");
-        
+
         when(request.getRequestURI()).thenReturn("/blah");
         when(request.getAttribute("Druid-Authentication-Result")).thenReturn(null);
 
-        when(securityLogic.perform(any(), any(), any(), any(), any(), any(),
-                any(), any())).thenReturn(profile);
+        when(securityLogic.perform(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(profile);
         FilterChain filterChain = mock(FilterChain.class);
 
-        // act
         filter.doFilter(request, response, filterChain);
 
-        // assert
         verify(request).setAttribute(eq("Druid-Authentication-Result"), any(AuthenticationResult.class));
         verify(filterChain).doFilter(request, response);
     }
 
     @Test
     public void doNothingOnAuthenticatedRequest() throws IOException, ServletException {
-        // arrange
         when(request.getRequestURI()).thenReturn("/blah");
         when(request.getAttribute("Druid-Authentication-Result")).thenReturn("something");
         FilterChain filterChain = mock(FilterChain.class);
 
-        // act
         filter.doFilter(request, response, filterChain);
 
-        // assert
         verify(filterChain).doFilter(request, response);
     }
 }

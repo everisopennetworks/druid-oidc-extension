@@ -26,18 +26,18 @@
     <artifactId>druid-oidc</artifactId>
     <name>druid-oidc</name>
     <description>druid-oidc</description>
-    <version>33.0.0</version>
+    <version>39.0.0</version>
 
     <properties>
-        <pac4j.version>4.5.7</pac4j.version>
+        <pac4j.version>5.7.10</pac4j.version>
 
         <!-- Following must be updated along with any updates to pac4j version -->
         <nimbus.lang.tag.version>1.7</nimbus.lang.tag.version>
-        <nimbus.jose.jwt.version>8.22.1</nimbus.jose.jwt.version>
-        <oauth2.oidc.sdk.version>8.22</oauth2.oidc.sdk.version>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
-        <jdk.version>17</jdk.version>
+        <nimbus.jose.jwt.version>9.37.3</nimbus.jose.jwt.version>
+        <oauth2.oidc.sdk.version>10.1</oauth2.oidc.sdk.version>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
+        <jdk.version>25</jdk.version>
         <json.smart.version>2.5.2</json.smart.version>
         <commons.beanutils.version>1.9.4</commons.beanutils.version>
     </properties>
@@ -57,7 +57,7 @@
         <dependency>
             <groupId>org.apache.druid</groupId>
             <artifactId>druid-server</artifactId>
-            <version>33.0.0</version>
+            <version>39.0.0</version>
             <scope>provided</scope>
             <exclusions>
                 <exclusion>
@@ -83,7 +83,7 @@
         <dependency>
             <groupId>org.apache.druid</groupId>
             <artifactId>druid-processing</artifactId>
-            <version>33.0.0</version>
+            <version>39.0.0</version>
             <scope>provided</scope>
             <exclusions>
                 <exclusion>
@@ -157,6 +157,12 @@
         <dependency>
             <groupId>org.pac4j</groupId>
             <artifactId>pac4j-core</artifactId>
+            <version>${pac4j.version}</version>
+        </dependency>
+        <!-- pac4j 5.x: JEEContext, JEEHttpActionAdapter moved to pac4j-javaee -->
+        <dependency>
+            <groupId>org.pac4j</groupId>
+            <artifactId>pac4j-javaee</artifactId>
             <version>${pac4j.version}</version>
         </dependency>
         <dependency>
@@ -240,9 +246,18 @@
             </plugin>
 
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>2.22.2</version>
+                <configuration>
+                    <argLine>-Dnet.bytebuddy.experimental=true --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED</argLine>
+                </configuration>
+            </plugin>
+
+            <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.12</version>
+                <version>0.8.16</version>
                 <configuration>
                     <excludes>
                         <exclude>com/amazon/solutions/druid/oidc/OidcDruidModule.class</exclude>
